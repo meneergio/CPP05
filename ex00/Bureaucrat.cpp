@@ -1,0 +1,87 @@
+#include "Bureaucrat.hpp"
+
+// Exception classes
+
+
+{
+	return "Grade is too high (minimum is 1)";
+}
+
+const char* Bureaucrat::GradeTooLowException::what() const throw()
+{
+	return "Grade is too low (maximum is 150)";
+}
+
+// Orthodox Canonical Form
+
+Bureaucrat::Bureaucrat() : _name("Default"), _grade(150)
+{
+	std::cout << "Bureaucrat default constructor called" << std::endl;
+}
+
+Bureaucrat::Bureaucrat(const std::string& name, int grade) : _name(name)
+{
+	std::cout << "Bureaucrat parameterized constructor called" << std::endl;
+	if (grade < HIGHEST_GRADE)
+		throw GradeTooHighException();
+	if (grade > LOWEST_GRADE)
+		throw GradeTooLowException();
+	_grade = grade;
+}
+
+Bureaucrat::Bureaucrat(const Bureaucrat& other) : _name(other._name), _grade(other._grade)
+{
+	std::cout << "Bureaucrat copy constructor called" << std::endl;
+}
+
+Bureaucrat& Bureaucrat::operator=(const Bureaucrat& other)
+{
+	std::cout << "Bureaucrat assignment operator called" << std::endl;
+	if (this != &other)
+	{
+		// _name is const, so we can only copy the grade
+		_grade = other._grade;
+	}
+	return *this;
+}
+
+Bureaucrat::~Bureaucrat()
+{
+	std::cout << "Bureaucrat destructor called" << std::endl;
+}
+
+// Getters
+
+const std::string& Bureaucrat::getName() const
+{
+	return _name;
+}
+
+int Bureaucrat::getGrade() const
+{
+	return _grade;
+}
+
+// Grade modification
+
+void Bureaucrat::incrementGrade()
+{
+	if (_grade - 1 < HIGHEST_GRADE)
+		throw GradeTooHighException();
+	_grade--;
+}
+
+void Bureaucrat::decrementGrade()
+{
+	if (_grade + 1 > LOWEST_GRADE)
+		throw GradeTooLowException();
+	_grade++;
+}
+
+// Insertion operator overload
+
+std::ostream& operator<<(std::ostream& os, const Bureaucrat& b)
+{
+	os << b.getName() << ", bureaucrat grade " << b.getGrade() << ".";
+	return os;
+}
